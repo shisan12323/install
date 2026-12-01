@@ -1,0 +1,124 @@
+lang: Go
+homepage: https://github.com/google-antigravity/antigravity-cli
+license: NOASSERTION
+desc:
+  cn: "Google Antigravity 命令行工具：把 Antigravity 智能体的多步推理、多文件编辑与工具调用能力带进终端"
+  en: "Google's Antigravity CLI brings the Antigravity agent's multi-step reasoning, multi-file editing and tool calling into your terminal"
+  cs: "Antigravity CLI od Googlu: přináší schopnosti agenta Antigravity – vícekrokové uvažování, editaci více souborů a volání nástrojů – do vašeho terminálu"
+  de: "Antigravity CLI von Google bringt die Fähigkeiten des Antigravity-Agenten – mehrstufiges Reasoning, Bearbeiten mehrerer Dateien und Tool-Aufrufe – in dein Terminal"
+  es: "Antigravity CLI de Google lleva las capacidades del agente Antigravity: razonamiento en varios pasos, edición de varios archivos y llamadas a herramientas, directamente a tu terminal"
+  fr: "Antigravity CLI de Google porte dans votre terminal les capacités de l'agent Antigravity : raisonnement multi-étapes, édition multi-fichiers et appels d'outils"
+  id: "Antigravity CLI dari Google membawa kemampuan agen Antigravity— penalaran multi-langkah, pengeditan banyak file, dan pemanggilan alat—ke terminal Anda"
+  it: "Antigravity CLI di Google porta nel terminale le capacità dell'agente Antigravity: ragionamento multi-step, modifica di più file e chiamate agli strumenti"
+  ja: "Google の Antigravity CLI。Antigravity エージェントの複数ステップの推論、複数ファイルの編集、ツール呼び出しをターミナルで使えます"
+  ko: "Google의 Antigravity CLI. Antigravity 에이전트의 다단계 추론, 여러 파일 편집, 도구 호출 기능을 터미널로 가져옵니다"
+  pl: "Antigravity CLI od Google: przenosi do terminala możliwości agenta Antigravity — wnioskowanie wieloetapowe, edycję wielu plików i wywoływanie narzędzi"
+  pt: "O Antigravity CLI do Google leva ao terminal os recursos do agente Antigravity: raciocínio em várias etapas, edição de vários arquivos e chamadas de ferramentas"
+  ro: "Antigravity CLI de la Google aduce în terminalul tău capacitățile agentului Antigravity: raționament în mai mulți pași, editare multi-fișier și apelarea uneltelor"
+  ru: "Antigravity CLI от Google переносит в терминал возможности агента Antigravity: многошаговое рассуждение, редактирование нескольких файлов и вызов инструментов"
+  th: "Antigravity CLI ของ Google นำความสามารถของเอเจนต์ Antigravity — การคิดหลายขั้นตอน การแก้ไขหลายไฟล์ และการเรียกใช้เครื่องมือ — มาไว้ที่เทอร์มินัลของคุณ"
+  tr: "Google'ın Antigravity CLI'si, Antigravity ajanının çok adımlı akıl yürütme, çoklu dosya düzenleme ve araç çağırma yeteneklerini terminalinize getirir"
+  uk: "Antigravity CLI від Google переносить у термінал можливості агента Antigravity: багатокрокове міркування, редагування кількох файлів і виклики інструментів"
+  vi: "Antigravity CLI của Google mang khả năng của agent Antigravity — suy luận nhiều bước, chỉnh sửa nhiều tệp và gọi công cụ — vào terminal của bạn"
+x:
+  source: https://github.com/google-antigravity/antigravity-cli
+  eget: google-antigravity/antigravity-cli
+rule:
+  /eget:
+    cmd: x eget google-antigravity/antigravity-cli
+    reference: https://x-cmd.com/mod/eget
+  (darwin|linux)/curl:
+    cmd: curl -fsSL https://antigravity.google/cli/install.sh | bash
+    reference: https://antigravity.google/docs/cli/overview
+  win/powershell:
+    cmd: x pwsh 'irm https://antigravity.google/cli/install.ps1 | iex'
+    reference: https://antigravity.google/docs/cli/overview
+  (darwin|linux)/brew:
+    cmd: brew install --cask antigravity-cli
+    reference: https://formulae.brew.sh/cask/antigravity-cli
+binlist:
+- agy
+- antigravity
+
+# complicated
+footprint:
+  behavior:
+    runtime:
+      type: ['tui', 'cli']
+    network:
+      listen: localhost
+      connect:
+        localhost: true
+        lan: true
+        internet: true
+    filesystem:
+      read:
+        desc:
+          cn: 读取全局配置（~/.gemini/antigravity-cli/）、共享配置（~/.gemini/config/）、本地会话记录与缓存，以及当前工作区的代码文件；登录凭据存放在系统密钥链
+          en: Reads the global config (~/.gemini/antigravity-cli/), the shared config (~/.gemini/config/), the local conversations and caches, plus the source files of the current workspace; the login credentials live in the OS keychain
+        sensitive:
+          - ~/.ssh/id_*
+          - ~/.aws/credentials
+          - '**/credentials.json'
+          - '**/.env'
+          - macOS Keychain
+          - Linux Secret Service
+          - Windows Credential Manager
+      write:
+        desc:
+          cn: 写回配置与设置，把会话、transcript、产物和插件写进 ~/.gemini/antigravity-cli/ 与工作区的 .gemini/antigravity/，并按需在你的项目里执行命令与修改文件
+          en: Writes back the config and the settings, writes the conversations, transcripts, artifacts and plugins into ~/.gemini/antigravity-cli/ and the workspace .gemini/antigravity/, and runs commands and edits files in your project as needed
+        sensitive:
+          - '**/.env'
+  resource:
+    disk:
+      size:
+        install:
+          estimate: 221 MB
+          rating: 4
+          desc:
+            cn: 约 221 MB（macOS/arm64 发布包解包后）
+            en: ~221 MB unpacked from the macOS/arm64 release archive
+        download:
+          estimate: 83 MB
+          desc:
+            cn: 约 83 MB 下载（macOS/arm64 tar.gz）
+            en: ~83 MB download (macOS/arm64 tar.gz)
+        growth:
+          desc:
+            cn: 自动更新会在本地再留一份新二进制；对话记录、transcript 与产物随使用增长
+            en: The background auto-updater keeps another copy of the binary locally; the conversations, transcripts and artifacts grow with use
+      paths:
+        data:
+          - ~/.gemini/antigravity-cli/conversations/
+          - ~/.gemini/antigravity/brain/
+        config:
+          - ~/.gemini/antigravity-cli/settings.json
+          - ~/.gemini/antigravity-cli/mcp_config.json
+          - ~/.gemini/config/
+        cache:
+          - ~/.gemini/antigravity-cli/cache/
+          - ~/.cache/antigravity/
+    memory:
+      idle:
+        estimate: 125 MB
+        desc:
+          cn: 约 125 MB（`agy --version` 的实测峰值常驻内存）
+          en: ~125 MB (measured peak RSS of `agy --version`)
+      peak:
+        estimate: 300 MB
+        desc:
+          cn: 约 300 MB（长会话中加载代码库与工具输出后的估算峰值）
+          en: ~300 MB (estimated peak while a long session holds the codebase and tool output)
+    cpu:
+      workload: ['compute', 'io', 'network']
+      processes: 1
+      peak:
+        rating: 2
+        desc:
+          cn: 低
+          en: Low
+  platform:
+    win: full
+    linux: full
+    darwin: full
