@@ -23,6 +23,7 @@ desc:
 x:
   source: https://github.com/google-antigravity/antigravity-cli
   eget: google-antigravity/antigravity-cli
+  brew: antigravity-cli
 rule:
   /eget:
     cmd: x eget google-antigravity/antigravity-cli
@@ -33,7 +34,7 @@ rule:
   win/powershell:
     cmd: x pwsh 'irm https://antigravity.google/cli/install.ps1 | iex'
     reference: https://antigravity.google/docs/cli/overview
-  (darwin|linux)/brew:
+  darwin/brew:
     cmd: brew install --cask antigravity-cli
     reference: https://formulae.brew.sh/cask/antigravity-cli
 binlist:
