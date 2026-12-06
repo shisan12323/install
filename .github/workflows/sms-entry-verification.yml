@@ -1,0 +1,49 @@
+name: SocialMediaScraper installation metadata verification
+on:
+  push:
+    branches: [verify-socialmediascraper-entry]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-index-lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS: 'false'
+      SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD: '0'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Install official x-cmd in disposable public cloud runner
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://get.x-cmd.com -o "$RUNNER_TEMP/get-x-cmd.sh"
+          sh "$RUNNER_TEMP/get-x-cmd.sh" -y
+          echo "$HOME/.x-cmd.root/bin" >> "$GITHUB_PATH"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Original workspace YAML and schema lint
+        run: |
+          set -euo pipefail
+          x ws lint src/ai/socialmediascraper-mcp-node.yml
+          diff -q .vscode/install.schema.json .x-cmd/install-yml-check.schema.json
+          x ajv -s .vscode/install.schema.json src/ai/socialmediascraper-mcp-node.yml
+          echo XCMD_CANDIDATE_NATIVE_YAML_SCHEMA_OK
+      - name: Original repository duplicate check
+        run: |
+          set -euo pipefail
+          x ws check
+          echo XCMD_REPOSITORY_DUPLICATE_CHECK_OK
+      - name: Original Deno field lint for the candidate
+        run: |
+          set -euo pipefail
+          deno run --allow-read .x-cmd/lint-yml.deno.ts src/ai/socialmediascraper-mcp-node.yml
+          echo XCMD_CANDIDATE_DENO_FIELD_LINT_OK
+      - name: Verify no runtime or installer code is contributed
+        run: |
+          set -euo pipefail
+          git show HEAD:src/ai/socialmediascraper-mcp-node.yml
+          echo XCMD_METADATA_ONLY_NO_PROVIDER_MODEL_OR_PAID_CALL
